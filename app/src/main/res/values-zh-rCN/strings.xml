@@ -159,6 +159,9 @@
     <string name="setting_backup">备份</string>
     <string name="setting_restore">恢复</string>
     <string name="setting_version">版本</string>
+    <string name="setting_lan_token">局域网配对</string>
+    <string name="setting_lan_token_reset">重置配对令牌？已配对的设备需要重新扫描。</string>
+    <string name="setting_lan_token_done">已重置配对令牌</string>
     <string name="setting_choose">选择</string>
     <string name="setting_off">关</string>
     <string name="setting_on">开</string>

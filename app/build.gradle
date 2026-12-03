@@ -101,6 +101,35 @@ android {
     }
 }
 
+def deleteFinderDuplicates = {
+    def names = [
+            "intermediates/javac",
+            "intermediates/merged_res",
+            "intermediates/project_dex_archive",
+            "intermediates/data_binding_layout_info_type_merge",
+            "intermediates/packaged_res",
+            "tmp/kotlin-classes"
+    ]
+    names.each { name ->
+        def root = project.layout.buildDirectory.dir(name).get().asFile
+        if (!root.exists()) return
+        root.eachFileRecurse { file ->
+            if (file.isFile() && file.name ==~ /.* [0-9]+\..+/) file.delete()
+        }
+    }
+}
+
+tasks.register("deleteFinderDuplicates") {
+    doLast deleteFinderDuplicates
+}
+
+tasks.configureEach { task ->
+    def name = task.name
+    if (name.startsWith("dexBuilder") || name.startsWith("mergeProjectDex") || (name.startsWith("process") && name.endsWith("Resources")) || (name.startsWith("parse") && name.endsWith("LocalResources"))) {
+        task.doFirst deleteFinderDuplicates
+    }
+}
+
 kotlin {
     jvmToolchain(21)
 }

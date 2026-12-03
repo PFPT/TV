@@ -1,7 +1,10 @@
 package com.pfpt.tv.server;
 
+import java.io.File;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Map;
@@ -26,6 +29,27 @@ public final class LanToken {
         StringBuilder builder = new StringBuilder(bytes.length * 2);
         for (byte b : bytes) builder.append(String.format("%02x", b));
         return builder.toString();
+    }
+
+    public static String read(File file) {
+        if (file == null || !file.isFile()) return null;
+        try {
+            String text = Files.readString(file.toPath()).trim();
+            if (!text.matches("[0-9a-fA-F]{32}")) return null;
+            return text;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public static void write(File file, String token) {
+        if (file == null || token == null || !token.matches("[0-9a-fA-F]{32}")) return;
+        try {
+            File parent = file.getParentFile();
+            if (parent != null) parent.mkdirs();
+            Files.writeString(file.toPath(), token, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
+        } catch (Exception ignored) {
+        }
     }
 
     public static void pair(String uuid, String token) {

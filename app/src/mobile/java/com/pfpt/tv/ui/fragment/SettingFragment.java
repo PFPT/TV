@@ -26,6 +26,7 @@ import com.pfpt.tv.impl.Callback;
 import com.pfpt.tv.impl.ConfigListener;
 import com.pfpt.tv.impl.LiveListener;
 import com.pfpt.tv.impl.SiteListener;
+import com.pfpt.tv.server.Server;
 import com.pfpt.tv.setting.PlayerSetting;
 import com.pfpt.tv.setting.Setting;
 import com.pfpt.tv.ui.activity.HomeActivity;
@@ -137,6 +138,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
         mBinding.wall.setOnClickListener(this::onWall);
         mBinding.size.setOnClickListener(this::setSize);
         mBinding.cache.setOnClickListener(this::onCache);
+        mBinding.lanToken.setOnClickListener(this::onLanToken);
         mBinding.backup.setOnClickListener(this::onBackup);
         mBinding.player.setOnClickListener(this::onPlayer);
         mBinding.danmaku.setOnClickListener(this::onDanmaku);
@@ -317,6 +319,13 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
         OkHttp.dns().setDoh(doh);
         Setting.putDoh(doh.toString());
         mBinding.dohText.setText(doh.getName());
+    }
+
+    private void onLanToken(View view) {
+        new MaterialAlertDialogBuilder(requireActivity()).setTitle(R.string.setting_lan_token).setMessage(R.string.setting_lan_token_reset).setNegativeButton(R.string.dialog_negative, null).setPositiveButton(R.string.dialog_positive, (dialog, which) -> {
+            Server.get().resetToken();
+            Notify.show(R.string.setting_lan_token_done);
+        }).show();
     }
 
     private void onCache(View view) {

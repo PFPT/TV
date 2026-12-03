@@ -160,6 +160,9 @@
     <string name="setting_backup">Backup</string>
     <string name="setting_restore">Restore</string>
     <string name="setting_version">Version</string>
+    <string name="setting_lan_token">LAN pairing</string>
+    <string name="setting_lan_token_reset">Reset the pairing token? Paired devices need to scan again.</string>
+    <string name="setting_lan_token_done">Pairing token reset</string>
     <string name="setting_choose">Choose</string>
     <string name="setting_off">Off</string>
     <string name="setting_on">On</string>

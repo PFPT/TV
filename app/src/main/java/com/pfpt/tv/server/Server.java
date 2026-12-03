@@ -1,13 +1,16 @@
 package com.pfpt.tv.server;
 
+import com.pfpt.tv.App;
 import com.pfpt.tv.service.PlaybackService;
 import com.pfpt.tv.utils.Task;
 import com.github.catvod.Proxy;
 import com.github.catvod.utils.Util;
 
+import java.io.File;
+
 public class Server {
 
-    private final String token = LanToken.generate();
+    private volatile String token;
     private volatile PlaybackService service;
     private volatile Nano nano;
 
@@ -28,7 +31,30 @@ public class Server {
     }
 
     public String getToken() {
-        return token;
+        String current = token;
+        if (current != null) return current;
+        synchronized (this) {
+            if (token != null) return token;
+            String saved = LanToken.read(file());
+            if (saved == null) {
+                saved = LanToken.generate();
+                LanToken.write(file(), saved);
+            }
+            token = saved;
+            return token;
+        }
+    }
+
+    public synchronized void resetToken() {
+        String next = LanToken.generate();
+        LanToken.write(file(), next);
+        token = next;
+    }
+
+    private static File file() {
+        App app = App.get();
+        if (app == null) return null;
+        return new File(app.getFilesDir(), "lan-token");
     }
 
     public String getAddress() {
@@ -36,7 +62,7 @@ public class Server {
     }
 
     public String getAddress(int tab) {
-        return LanToken.with(getAddress(false) + "?tab=" + tab, token);
+        return LanToken.with(getAddress(false) + "?tab=" + tab, getToken());
     }
 
     public String getAddress(String path) {
@@ -48,7 +74,7 @@ public class Server {
     }
 
     public String share(String path) {
-        return LanToken.with(getAddress(false) + path, token);
+        return LanToken.with(getAddress(false) + path, getToken());
     }
 
     public synchronized void start() {

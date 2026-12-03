@@ -107,8 +107,8 @@ public class Nano extends NanoHTTPD {
         return url.startsWith("/proxy") || url.startsWith("/parse") || url.startsWith("/cache") || url.startsWith("/tvbus");
     }
 
-    private static boolean needsToken(String url) {
-        return url.startsWith("/action") || url.startsWith("/file") || url.startsWith("/upload") || url.startsWith("/newFolder") || url.startsWith("/delFolder") || url.startsWith("/delFile");
+    static boolean needsToken(String url) {
+        return url.startsWith("/action") || url.startsWith("/file") || url.startsWith("/upload") || url.startsWith("/newFolder") || url.startsWith("/delFolder") || url.startsWith("/delFile") || url.startsWith("/media");
     }
 
     private static boolean isLoopback(IHTTPSession session) {

@@ -39,12 +39,20 @@ public final class PlaybackSnapshot {
         SAMPLE.set(null);
     }
 
+    static void replace(int state, float speed, long duration, long position, long mark, boolean playing) {
+        SAMPLE.set(new Sample(state, speed, duration, position, mark, playing, "", "", "", ""));
+    }
+
     public static String json() {
+        return jsonAt(SystemClock.elapsedRealtime());
+    }
+
+    static String jsonAt(long now) {
         Sample sample = SAMPLE.get();
         if (sample == null) return "{}";
         long position = sample.position;
         if (sample.playing && sample.speed > 0 && position >= 0) {
-            long elapsed = SystemClock.elapsedRealtime() - sample.mark;
+            long elapsed = now - sample.mark;
             if (elapsed > 0) position += (long) (elapsed * sample.speed);
         }
         if (sample.duration > 0 && position > sample.duration) position = sample.duration;

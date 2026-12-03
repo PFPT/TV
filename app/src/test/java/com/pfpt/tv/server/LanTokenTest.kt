@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.nio.file.Files
 
 class LanTokenTest {
 
@@ -35,5 +36,27 @@ class LanTokenTest {
             LanToken.action("http://10.0.0.9:9978", "tv-1", "/action?do=cast")
         )
         assertEquals("http://10.0.0.9:9978/action?do=cast", LanToken.action("http://10.0.0.9:9978", "missing", "/action?do=cast"))
+    }
+
+    @Test
+    fun savedTokenRoundTripsAndRejectsGarbage() {
+        val file = Files.createTempDirectory("lan-token").resolve("lan-token").toFile()
+        val token = "ab".repeat(16)
+        assertNull(LanToken.read(file))
+        LanToken.write(file, token)
+        assertEquals(token, LanToken.read(file))
+        LanToken.write(file, "zz")
+        assertEquals(token, LanToken.read(file))
+        file.writeText("not-a-token")
+        assertNull(LanToken.read(file))
+    }
+
+    @Test
+    fun mediaUsesTheLanTokenGate() {
+        assertTrue(Nano.needsToken("/media"))
+        assertTrue(Nano.needsToken("/media/now"))
+        assertTrue(Nano.needsToken("/action"))
+        assertFalse(Nano.needsToken("/device"))
+        assertFalse(Nano.needsToken("/proxy"))
     }
 }
